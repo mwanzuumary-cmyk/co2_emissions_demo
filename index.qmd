@@ -1,34 +1,10 @@
 ---
-title: "Workshop Exercise: Emissions Data - Table, Map, and Chart"
+title: "CO2 Emissions, 1990-2022"
+Author: "Mary Mbiti"
 format: html
+execute: 
+  echo: false
 ---
-
-# Introduction
-
-In this exercise, you will work with a CO2 emissions dataset downloaded from Gapminder and produce a report with three tabs: a data table, a line chart, and a choropleth map. 
-
-The goal is to roughly replicate the [Our World in Data visualization page on consumption-based CO<sub>2</sub> emissions](https://ourworldindata.org/grapher/consumption-co2-emissions?tab=table&time=2000..2022).
-
-Be sure to view that page to get an idea of the final product.
-
-# Setup
-
-- You should have forked and cloned this repository to your local machine.
-
-- Now, create and select a virtual environment in VSCode.
-
-- Install the following packages: 
-  - pandas
-  - plotly
-  - itables
-  - ipykernel
-  - jupyter
-
-- Download the data from [Gapminder](https://www.gapminder.org/data/) by selecting: *Environment > Emissions > CO2 Total emissions*, then downloading the CSV file into a `data` folder in your repository. NOTE: IT is important that you select `CO2 Total emissions` and not `CO2 emissions per capita` or any of the other CO2 related datasets.
-
-# Data Import
-
-Run the following code to import the necessary libraries:
 
 ```{python}
 import pandas as pd
@@ -36,36 +12,30 @@ import plotly.express as px
 from itables import show
 ```
 
-Load in your dataset from gapminder below. View it in your data viewer to get an idea of the structure.
 
 ```{python}
+import pandas as pd
 # Load the data
-emissions = pd.read_csv("data/consumption-co2-emissions.csv")
+emissions = pd.read_csv("data/co2_cons.csv")
+emissions
 ```
 
-# Table Section
-
-Our goal is to create a table showing emissions for a few selected years and calculate absolute and relative changes.
-
-1. Subset the data to include `name`, `2000`, and `2022` columns only. The `name` column contains the country names.
-2. Calculate an "Absolute Change" column as the difference between 2022 and 2000.
-3. Calculate a "Relative Change" column as the absolute change divided by the 2000 emissions, then multiplied by 100.
+```{python}
+table_df = emissions.filter(items=["name", "2000", "2022"])
+```
 
 ```{python}
-# Subset the data to include `name`, `2000`, and `2022` columns only.
-table_df = 
+table_df["Absolute Change"] = table_df["2022"] - table_df["2000"]
+```
 
-# Calculate absolute change as the difference between 2022 and 2000
-table_df["Absolute Change"] = 
+```{python}
+table_df["Relative Change"] = table_df["Absolute Change"] / table_df["2000"] * 100
+```
 
-# Calculate relative change as the absolute change divided by the 2000 emissions, then multiplied by 100
-table_df["Relative Change"] = 
-
-# Round to 0 decimal places, and add a % sign to the relative change
+```{python}
 table_df["Relative Change"] = table_df["Relative Change"].round(0).astype(str) + "%"
 ```
 
-Now we can display this as an interactive table with itables:
 
 ```{python}
 show(table_df)
@@ -76,9 +46,55 @@ show(table_df)
 Our goal is to create a line chart from 1990 to 2022 for a few selected countries.
 
 1. Melt the original `emissions` dataset so that years become rows. Keep both `geo` and `name` as identifier columns.
+
+```{python}
+
+emissions_long = pd.melt(emissions, id_vars=["geo", "name"], var_name="year", value_name="emissions")
+emissions_long.head()
+```
+
+```{python}
+emissions_long["year"] = pd.to_numeric(emissions_long["year"])
+emissions_long["emissions"] = pd.to_numeric(
+    emissions_long["emissions"].astype(str).str.replace("−", "-"),
+    errors="coerce"
+)
+
+emissions_long_1990_2022 = emissions_long.query("1990 <= year <= 2022").copy()
+```
+
+
 2. Filter from 1990 to 2022 only.
+
+```{python}
+emissions_long["year"] = pd.to_numeric(emissions_long["year"])
+
+emissions_long = emissions_long.query("year >= 1990 and year <= 2022")
+```
+
+```{python}
+emissions_long
+```
+
+
 3. Choose 5 countries of your choice.
+
+```{python}
+emissions_long_subset = emissions_long.query(
+    "name in ['Kenya', 'Uganda', 'Tanzania', 'South Africa', 'Nigeria']"
+)
+emissions_long_subset
+```
+
 4. Create a line chart showing emissions over time for the selected countries with Plotly Express.
+
+```{python}
+import plotly.express as px
+fig_chart = px.line(emissions_long_subset, x="year", y="emissions", color="name")
+fig_chart.show()
+```
+
+
 
 ```{python}
 # Melt the original `emissions` dataset. Your id_vars should be
@@ -142,6 +158,7 @@ Below, we place our results into a tabbed interface.
 ## Table
 
 ```{python}
+from itables import show
 show(table_df)
 ```
 

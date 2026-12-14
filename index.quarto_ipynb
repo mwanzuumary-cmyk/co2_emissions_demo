@@ -1,0 +1,307 @@
+{
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "---\n",
+        "title: \"Workshop Exercise: Emissions Data - Table, Map, and Chart\"\n",
+        "format: html\n",
+        "---\n",
+        "\n",
+        "# Introduction\n",
+        "\n",
+        "In this exercise, you will work with a CO2 emissions dataset downloaded from Gapminder and produce a report with three tabs: a data table, a line chart, and a choropleth map. \n",
+        "\n",
+        "The goal is to roughly replicate the [Our World in Data visualization page on consumption-based CO<sub>2</sub> emissions](https://ourworldindata.org/grapher/consumption-co2-emissions?tab=table&time=2000..2022).\n",
+        "\n",
+        "Be sure to view that page to get an idea of the final product.\n",
+        "\n",
+        "# Setup\n",
+        "\n",
+        "- You should have forked and cloned this repository to your local machine.\n",
+        "\n",
+        "- Now, create and select a virtual environment in VSCode.\n",
+        "\n",
+        "- Install the following packages: \n",
+        "  - pandas\n",
+        "  - plotly\n",
+        "  - itables\n",
+        "  - ipykernel\n",
+        "  - jupyter\n",
+        "\n",
+        "- Download the data from [Gapminder](https://www.gapminder.org/data/) by selecting: *Environment > Emissions > CO2 Total emissions*, then downloading the CSV file into a `data` folder in your repository. NOTE: IT is important that you select `CO2 Total emissions` and not `CO2 emissions per capita` or any of the other CO2 related datasets.\n",
+        "\n",
+        "# Data Import\n",
+        "\n",
+        "Run the following code to import the necessary libraries:"
+      ],
+      "id": "14458e68"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "import pandas as pd\n",
+        "import plotly.express as px\n",
+        "from itables import show"
+      ],
+      "id": "ee121a65",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "Load in your dataset from gapminder below. View it in your data viewer to get an idea of the structure."
+      ],
+      "id": "3a2d1fe5"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "import pandas as pd\n",
+        "# Load the data\n",
+        "emissions = pd.read_csv(\"data/co2_cons.csv\")\n",
+        "emissions.head()"
+      ],
+      "id": "226ce1da",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "# Table Section\n",
+        "\n",
+        "Our goal is to create a table showing emissions for a few selected years and calculate absolute and relative changes.\n",
+        "\n",
+        "1. Subset the data to include `name`, `2000`, and `2022` columns only. The `name` column contains the country names.\n",
+        "2. Calculate an \"Absolute Change\" column as the difference between 2022 and 2000.\n",
+        "3. Calculate a \"Relative Change\" column as the absolute change divided by the 2000 emissions, then multiplied by 100."
+      ],
+      "id": "4ee73c9d"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Subset the data to include `name`, `2000`, and `2022` columns only.\n",
+        "table_df = \n",
+        "\n",
+        "# Calculate absolute change as the difference between 2022 and 2000\n",
+        "table_df[\"Absolute Change\"] = \n",
+        "\n",
+        "# Calculate relative change as the absolute change divided by the 2000 emissions, then multiplied by 100\n",
+        "table_df[\"Relative Change\"] = \n",
+        "\n",
+        "# Round to 0 decimal places, and add a % sign to the relative change\n",
+        "table_df[\"Relative Change\"] = table_df[\"Relative Change\"].round(0).astype(str) + \"%\""
+      ],
+      "id": "a195a754",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "Now we can display this as an interactive table with itables:"
+      ],
+      "id": "02c97561"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "show(table_df)"
+      ],
+      "id": "f12cc342",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "# Chart Section\n",
+        "\n",
+        "Our goal is to create a line chart from 1990 to 2022 for a few selected countries.\n",
+        "\n",
+        "1. Melt the original `emissions` dataset so that years become rows. Keep both `geo` and `name` as identifier columns.\n",
+        "2. Filter from 1990 to 2022 only.\n",
+        "3. Choose 5 countries of your choice.\n",
+        "4. Create a line chart showing emissions over time for the selected countries with Plotly Express."
+      ],
+      "id": "49a95809"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Melt the original `emissions` dataset. Your id_vars should be\n",
+        "# [\"geo\", \"name\"], your var_name should be \"year\", and your\n",
+        "# value_name should be \"emissions\".\n",
+        "emissions_long = \n",
+        "\n",
+        "# Convert year to numeric using pd.to_numeric\n",
+        "emissions_long[\"year\"] = \n",
+        "\n",
+        "# Convert emissions to numeric using pd.to_numeric. Here, we also convert dashes to the minus sign\n",
+        "emissions_long[\"emissions\"] = pd.to_numeric(emissions_long[\"emissions\"].astype(str).str.replace(\"−\", \"-\"))\n",
+        "\n",
+        "# Query for years between 1990 and 2022 (that is 1990, 1991, ..., 2021, 2022)\n",
+        "emissions_long_1990_2022 = \n",
+        "\n",
+        "# Query for 5 countries using the `name` column (adjust these to any countries you like)\n",
+        "emissions_long_subset = \n",
+        "\n",
+        "# Create line chart. Year should be on the x-axis, emissions on the y-axis, and color should be by name.\n",
+        "fig_chart = "
+      ],
+      "id": "e7219351",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "# Mapping Section\n",
+        "\n",
+        "This part is done for you.\n",
+        "\n",
+        "**Goal:** Create a choropleth map showing global emissions from 1990 to 2022.  \n",
+        "\n",
+        "This will be animated by year.\n",
+        "\n",
+        "1. Use the 3-letter country codes already provided in the `geo` column.\n",
+        "2. Convert those codes to uppercase.\n",
+        "3. Create a map with `px.choropleth` and use `animation_frame` to show changes over time."
+      ],
+      "id": "d09ea805"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Convert the existing ISO3 codes to uppercase\n",
+        "emissions_long_1990_2022[\"country_code\"] = emissions_long_1990_2022[\"geo\"].str.upper()\n",
+        "\n",
+        "fig_map = px.choropleth(\n",
+        "    emissions_long_1990_2022,\n",
+        "    locations=\"country_code\",\n",
+        "    color=\"emissions\",\n",
+        "    hover_name=\"name\",\n",
+        "    animation_frame=\"year\",\n",
+        "    title=\"Global CO2 Emissions (1990-2022)\",\n",
+        ")\n",
+        "\n",
+        "fig_map.show()"
+      ],
+      "id": "c69b2eae",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "# Final Tabset\n",
+        "\n",
+        "Below, we place our results into a tabbed interface.\n",
+        "\n",
+        "::: {.panel-tabset}\n",
+        "\n",
+        "## Table"
+      ],
+      "id": "b25dc436"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "show(table_df)"
+      ],
+      "id": "ac82b3d4",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "## Chart"
+      ],
+      "id": "0b8b89ab"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "fig_chart.show()"
+      ],
+      "id": "ba15e8a1",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "## Map"
+      ],
+      "id": "1dc27279"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "fig_map.show()"
+      ],
+      "id": "505211e0",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        ":::\n",
+        "\n",
+        "# Deploying to GitHub Pages\n",
+        "\n",
+        "As a final step, you should follow the steps outlined in the prework to deploy your report to GitHub Pages. You will be asked to share a link to your report in the course portal.\n",
+        "\n",
+        "GitHub Pages shows `index.html` as the main page of your site. Quarto creates `index.html` from `index.qmd`.\n",
+        "\n",
+        "## Optional Ungraded challenge\n",
+        "\n",
+        "Right now, `index.qmd` contains workshop instructions and practice code. That is useful while you work, but it does not look like a finished report.\n",
+        "\n",
+        "To make a cleaner report for your website:\n",
+        "\n",
+        "1. Copy the instructions into a new file, such as `instructions.qmd`.\n",
+        "2. Edit `index.qmd` so it mainly contains your analysis code and the final table, chart, and map.\n",
+        "3. Add a clear title (and your name, if you want) in the YAML header at the top.\n",
+        "4. Add `#| echo: false` to code chunks if you want to hide the code and show only the output.\n",
+        "\n",
+        "Your published page should be easy to read: mainly the results, not the workshop instructions."
+      ],
+      "id": "353244c1"
+    }
+  ],
+  "metadata": {
+    "kernelspec": {
+      "name": "python3",
+      "language": "python",
+      "display_name": "Python 3 (ipykernel)",
+      "path": "C:\\Users\\USER\\AppData\\Local\\Programs\\Python\\Python312\\share\\jupyter\\kernels\\python3"
+    }
+  },
+  "nbformat": 4,
+  "nbformat_minor": 5
+}
